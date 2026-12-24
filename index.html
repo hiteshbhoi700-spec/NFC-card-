@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hitesh Bhoi</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--text:#14161a;--muted:#6b7280;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f6f7fb;--card:#fff;--text:#14161a;--muted:#6b7280}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#1a1d24;--text:#f3f4f6;--muted:#9ca3af}}
 :root[data-theme="dark"]{--bg:#0f1115;--card:#1a1d24;--text:#f3f4f6;--muted:#9ca3af}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
-.wrap{width:100%;max-width:420px;padding:48px 20px;text-align:center}
+.wrap{width:100%;max-width:420px;padding:calc(48px + env(safe-area-inset-top,0px)) 20px calc(48px + env(safe-area-inset-bottom,0px));text-align:center}
 .avatar{width:88px;height:88px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:700}
 h1{margin:0 0 6px;font-size:22px}
 p{margin:0 0 28px;color:var(--muted);font-size:15px}
@@ -31,32 +32,66 @@ small{display:block;font-weight:400;color:var(--muted);font-size:13px}
   <h1>Hitesh Bhoi</h1>
   <p>Mujhse yahan connect karein</p>
 
-  <a class="btn" href="https://www.instagram.com/hitesh_bhoi_384" target="_blank" rel="noopener">
+  <a class="btn" href="https://www.instagram.com/hitesh_bhoi_384" target="_blank" rel="noopener noreferrer">
     <span class="ic ig">📷</span><span>Instagram<small>Follow karein</small></span>
   </a>
 
-  <a class="btn" href="https://wa.me/919977404337" target="_blank" rel="noopener">
+  <a class="btn" href="https://wa.me/919977404337" target="_blank" rel="noopener noreferrer">
     <span class="ic wa">💬</span><span>WhatsApp<small>Message bhejein</small></span>
   </a>
 
   <a class="btn" href="upi://pay?pa=99774043370@ybl&pn=Hitesh%20Bhoi&cu=INR">
     <span class="ic up">₹</span><span>Pay via UPI<small>GPay, PhonePe, Paytm</small></span>
   </a>
-  <button class="cp" id="cp">UPI ID copy karein: 99774043370@ybl</button>
+  <button class="cp" id="cp" type="button">UPI ID copy karein: 99774043370@ybl</button>
 
-  <a class="btn" id="gr" href="#" target="_blank" rel="noopener" hidden>
+  <a class="btn" id="gr" href="#" target="_blank" rel="noopener noreferrer" hidden>
     <span class="ic gr">⭐</span><span>Google Review<small>Review likhein</small></span>
   </a>
 </div>
 <script>
-// Google Review link yahan daalein (baad me). Khali rahega to button nahi dikhega.
-var GOOGLE_REVIEW_URL = "";
-if (GOOGLE_REVIEW_URL) { var g = document.getElementById("gr"); g.href = GOOGLE_REVIEW_URL; g.hidden = false; }
+const GOOGLE_REVIEW_URL = "";
+if (/^https:\/\/.+/.test(GOOGLE_REVIEW_URL.trim())) {
+  const g = document.getElementById("gr");
+  g.href = GOOGLE_REVIEW_URL.trim();
+  g.hidden = false;
+}
+
+const cpBtn = document.getElementById("cp");
+const upiText = "99774043370@ybl";
+const defaultLabel = cpBtn.textContent;
+let resetTimer;
+
+function showCopied() {
+  cpBtn.textContent = "Copy ho gaya ✓";
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(() => { cpBtn.textContent = defaultLabel; }, 2000);
+}
+
+cpBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(upiText);
+    showCopied();
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = upiText;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    if (ok) {
+      showCopied();
+    } else {
+      cpBtn.textContent = "Copy nahi hua, ID khud copy karein";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { cpBtn.textContent = defaultLabel; }, 2500);
+    }
+  }
+});
 </script>
-<script>
-document.getElementById("cp").onclick=function(){var b=this,t="99774043370@ybl";
-function ok(){b.textContent="Copy ho gaya ✓";}
-try{navigator.clipboard.writeText(t).then(ok);}catch(e){}
-};</script>
 </body>
 </html>
